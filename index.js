@@ -1,0 +1,36 @@
+const express = require('express');
+const app = express();
+
+app.use(express.json());
+
+// Health endpoint
+app.get('/health', (req, res) => {
+    res.json({ status: 'running' });
+});
+
+// Stock calculation endpoint
+app.post('/stock', (req, res) => {
+    const { quantity, sold } = req.body || {};
+
+    if (!Number.isInteger(quantity) ||
+        !Number.isInteger(sold) ||
+        quantity < 0 ||
+        sold < 0 ||
+        sold > quantity) {
+        return res.status(400).json({
+            error: 'Invalid input'
+        });
+    }
+
+    res.json({ remaining: quantity - sold });
+});
+
+// Start the server
+if (require.main === module) {
+    app.listen(3000, () => {
+        console.log('Inventory API running on port 3000');
+    });
+}
+
+// Export application for automated testing
+module.exports = app;
